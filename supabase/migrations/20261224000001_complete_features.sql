@@ -4,7 +4,7 @@
 -- 1. Optional extended site_config columns (facebook, email, publishing_amount)
 alter table public.site_config
   add column if not exists facebook text default 'https://facebook.com/jiroweb',
-  add column if not exists email text default 'hello@jiroweb.com',
+  add column if not exists email text default 'hello@jiroweb.online',
   add column if not exists publishing_amount integer default 8500;
 
 -- Ensure at least one site_config row exists

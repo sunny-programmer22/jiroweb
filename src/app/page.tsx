@@ -35,7 +35,7 @@ import {
 
 function Wordmark() {
   return (
-    <div className="hero-wordmark" aria-label="jiroweb.com">
+    <div className="hero-wordmark" aria-label="jiroweb.online">
       <span className="wordmark-main">
         <span className="wordmark-j">j</span>irowe
         <span className="wordmark-b-slot">
@@ -43,7 +43,7 @@ function Wordmark() {
           <span className="wordmark-b-cursor" aria-hidden="true" />
         </span>
       </span>
-      <span className="wordmark-com">.com</span>
+      <span className="wordmark-com">.online</span>
     </div>
   );
 }
@@ -190,7 +190,7 @@ export default function Home() {
             <b>b</b>
             <i aria-hidden="true" />
           </span>
-          <span className="mini-com">.com</span>
+          <span className="mini-com">.online</span>
         </a>
         <nav className="dark-nav-links" aria-label="Main">
           <a href="#services">{t.navServices}</a>
@@ -481,13 +481,13 @@ export default function Home() {
       <footer className="dark-footer">
         <div>
           <a href="#top" className="footer-brand">
-            jiroweb<span>.com</span>
+            jiroweb<span>.online</span>
           </a>
           <p>{config.slogan || DEFAULT_SITE_CONFIG.slogan}</p>
         </div>
         <div className="footer-contact">
-          <a href={`mailto:${config.email || "hello@jiroweb.com"}`}>
-            {config.email || "hello@jiroweb.com"}
+          <a href={`mailto:${config.email || "hello@jiroweb.online"}`}>
+            {config.email || "hello@jiroweb.online"}
           </a>
           <a href={formatPhoneLink(config.phone)}>{config.phone}</a>
           <div className="social-links">

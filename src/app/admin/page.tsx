@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  Copy,
   ExternalLink,
   ImagePlus,
   LoaderCircle,
@@ -32,6 +33,7 @@ import { supabase } from "@/lib/supabase/client";
 import {
   buildProjectUrl,
   DEFAULT_SITE_CONFIG,
+  formatDisplayDateTime,
   formatRelativeDate,
   getPublishingAmount,
   isSiteInMaintenance,
@@ -72,6 +74,15 @@ export default function AdminPage() {
   // Settings feedback
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsFeedback, setSettingsFeedback] = useState("");
+
+  // Manual payment verification modal state
+  const [verifyTarget, setVerifyTarget] = useState<Project | null>(null);
+  const [verifyUrl, setVerifyUrl] = useState("");
+  const [verifyMessage, setVerifyMessage] = useState("");
+  const [verifyUserNote, setVerifyUserNote] = useState("");
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyCopied, setVerifyCopied] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
 
   const syncEditorFromProject = useCallback((project: Project) => {
     setEditStatus(project.status);
@@ -267,18 +278,65 @@ export default function AdminPage() {
     event.target.value = "";
   }
 
-  async function handleVerifyAndPublish(project: Project, customUrl?: string) {
-    if (!adminUser) return;
-    const finalUrl =
+  async function openVerifyModal(project: Project, customUrl?: string) {
+    const initialUrl =
       (customUrl || "").trim() ||
       project.final_url ||
       buildProjectUrl(project.project_name);
 
-    const congrats = `Congratulations! Your payment (${
-      project.payment_method || "verified"
-    }${
-      project.transaction_id ? ` / ${project.transaction_id}` : ""
-    }) has been verified. Your website is now live at ${finalUrl}`;
+    setVerifyTarget(project);
+    setVerifyUrl(initialUrl);
+    setVerifyMessage(
+      `Congratulations! Your payment (${
+        project.payment_method || "verified"
+      }${
+        project.transaction_id ? ` / ${project.transaction_id}` : ""
+      }) has been verified. Your website is now live at ${initialUrl}`
+    );
+    setVerifyUserNote("");
+    setVerifyCopied(false);
+    setVerifyError("");
+
+    // Load the user's messages for this project to display the submitted payment note
+    const msgs = await fetchProjectMessages(project.id);
+    const paymentMsg = [...msgs]
+      .reverse()
+      .find(
+        (m) =>
+          m.sender_id === project.user_id &&
+          /payment|transaction|trx|txn|bkash|nagad|rocket/i.test(m.message)
+      );
+    setVerifyUserNote(paymentMsg?.message || project.description);
+  }
+
+  async function handleCopyVerifyTxId() {
+    if (!verifyTarget?.transaction_id) return;
+    try {
+      await navigator.clipboard.writeText(verifyTarget.transaction_id);
+      setVerifyCopied(true);
+      setTimeout(() => setVerifyCopied(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  }
+
+  async function handleConfirmVerify() {
+    if (!adminUser || !verifyTarget) return;
+    const project = verifyTarget;
+    const finalUrl =
+      verifyUrl.trim() ||
+      project.final_url ||
+      buildProjectUrl(project.project_name);
+    const congrats =
+      verifyMessage.trim() ||
+      `Congratulations! Your payment (${
+        project.payment_method || "verified"
+      }${
+        project.transaction_id ? ` / ${project.transaction_id}` : ""
+      }) has been verified. Your website is now live at ${finalUrl}`;
+
+    setVerifyBusy(true);
+    setVerifyError("");
 
     const { data: updated, error } = await supabase
       .from("projects")
@@ -294,7 +352,8 @@ export default function AdminPage() {
       .maybeSingle();
 
     if (error) {
-      setProjectFeedback(`Error verifying payment: ${error.message}`);
+      setVerifyBusy(false);
+      setVerifyError(`Error verifying payment: ${error.message}`);
       return;
     }
 
@@ -323,7 +382,9 @@ export default function AdminPage() {
         }
       }
     }
-    setProjectFeedback("Payment verified & live URL published!");
+    setVerifyBusy(false);
+    setVerifyTarget(null);
+    setProjectFeedback("Transaction verified & update sent to client!");
   }
 
   async function handleSaveSettings(event?: FormEvent<HTMLFormElement>) {
@@ -768,7 +829,7 @@ export default function AdminPage() {
                       <input
                         value={editFinalUrl}
                         onChange={(e) => setEditFinalUrl(e.target.value)}
-                        placeholder="https://my-site.jiroweb.com"
+                        placeholder="https://my-site.jiroweb.online"
                       />
                     </label>
                     <div className="control-actions">
@@ -787,10 +848,10 @@ export default function AdminPage() {
                         type="button"
                         className="green-action"
                         onClick={() =>
-                          handleVerifyAndPublish(selectedProject, editFinalUrl)
+                          void openVerifyModal(selectedProject, editFinalUrl)
                         }
                       >
-                        <Check size={15} /> {t.adminVerifyBtn}
+                        <Check size={15} /> Verify
                       </button>
                     </div>
                     {selectedProject.final_url && (
@@ -839,7 +900,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     className="verify-button"
-                    onClick={() => handleVerifyAndPublish(proj)}
+                    onClick={() => void openVerifyModal(proj)}
                   >
                     <Check size={14} /> Verify
                   </button>
@@ -927,6 +988,148 @@ export default function AdminPage() {
         </section>
       </div>
 
+      {verifyTarget && (
+        <div
+          className="dark-modal-backdrop"
+          onClick={() => {
+            if (!verifyBusy) setVerifyTarget(null);
+          }}
+        >
+          <div
+            className="dark-request-modal settings-modal verify-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="verify-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="dark-modal-close"
+              disabled={verifyBusy}
+              onClick={() => setVerifyTarget(null)}
+              aria-label={t.close}
+            >
+              <X size={19} />
+            </button>
+            <p className="section-kicker">Manual payment verification</p>
+            <h2 id="verify-modal-title">
+              Review & <em>verify.</em>
+            </h2>
+            <p>
+              Double-check the payment details sent by the user before sending
+              verification.
+            </p>
+
+            <div className="verify-details-grid">
+              <div>
+                <span>Project</span>
+                <strong>{verifyTarget.project_name}</strong>
+              </div>
+              <div>
+                <span>Client</span>
+                <strong>
+                  {verifyTarget.profiles?.full_name || "Client"}
+                  {verifyTarget.profiles?.email
+                    ? ` (${verifyTarget.profiles.email})`
+                    : ""}
+                </strong>
+              </div>
+              <div>
+                <span>Payment method</span>
+                <strong>{verifyTarget.payment_method || "Not specified"}</strong>
+              </div>
+              <div>
+                <span>Amount</span>
+                <strong>৳ {publishingAmount.toLocaleString()}</strong>
+              </div>
+              <div className="full-span verify-tx-box">
+                <div>
+                  <span>Transaction ID submitted</span>
+                  <strong>
+                    {verifyTarget.transaction_id || "No transaction ID provided"}
+                  </strong>
+                </div>
+                {verifyTarget.transaction_id && (
+                  <button
+                    type="button"
+                    className="upload-button"
+                    onClick={handleCopyVerifyTxId}
+                  >
+                    {verifyCopied ? <Check size={13} /> : <Copy size={13} />}
+                    {verifyCopied ? t.copied : t.copy}
+                  </button>
+                )}
+              </div>
+              <div>
+                <span>Receiving number</span>
+                <strong>
+                  {verifyTarget.payment_method === "Nagad"
+                    ? config.nagad_number
+                    : verifyTarget.payment_method === "Rocket"
+                    ? config.rocket_number
+                    : config.bkash_number}
+                </strong>
+              </div>
+              <div>
+                <span>Last updated</span>
+                <strong>
+                  {formatDisplayDateTime(verifyTarget.updated_at, language)}
+                </strong>
+              </div>
+              <div className="full-span">
+                <span>Details sent by user</span>
+                <p className="verify-user-note">
+                  {verifyUserNote || "Loading user note..."}
+                </p>
+              </div>
+            </div>
+
+            <div className="admin-controls" style={{ marginTop: 18 }}>
+              <label>
+                {t.adminFinalUrlLabel}
+                <input
+                  value={verifyUrl}
+                  onChange={(e) => setVerifyUrl(e.target.value)}
+                  placeholder="https://my-site.jiroweb.online"
+                />
+              </label>
+              <label>
+                Update message to client
+                <textarea
+                  rows={3}
+                  value={verifyMessage}
+                  onChange={(e) => setVerifyMessage(e.target.value)}
+                />
+              </label>
+              {verifyError && <p className="form-error">{verifyError}</p>}
+              <div className="control-actions">
+                <button
+                  type="button"
+                  className="upload-button"
+                  disabled={verifyBusy}
+                  onClick={() => setVerifyTarget(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="green-action"
+                  disabled={verifyBusy}
+                  onClick={() => void handleConfirmVerify()}
+                >
+                  {verifyBusy ? (
+                    <LoaderCircle size={15} className="spin-icon" />
+                  ) : (
+                    <ShieldCheck size={15} />
+                  )}
+                  Verify &amp; Notify User
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showSettingsModal && (
         <div
           className="dark-modal-backdrop"
@@ -953,7 +1156,7 @@ export default function AdminPage() {
             <form onSubmit={handleSaveSettings}>
               <div className="settings-grid">
                 <label className="full-span">
-                  Slogan (under jiroweb.com)
+                  Slogan (under jiroweb.online)
                   <input
                     value={config.slogan}
                     onChange={(e) =>
