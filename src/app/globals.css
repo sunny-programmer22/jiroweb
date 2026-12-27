@@ -180,7 +180,7 @@ a {
 .mini-brand,
 .footer-brand {
   font-family: var(--display);
-  font-size: 0.96rem;
+  font-size: 1.22rem;
   letter-spacing: -0.015em;
   font-weight: 700;
 }
@@ -197,18 +197,19 @@ a {
 
 .mini-brand .mini-com {
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.78rem;
   font-weight: 500;
   margin-left: 2px;
 }
 
 .dark-nav-links {
   display: flex;
-  gap: 26px;
-  font-family: var(--mono);
-  font-size: 0.67rem;
-  letter-spacing: 0.03em;
-  color: var(--muted);
+  gap: 28px;
+  font-family: var(--sans);
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #c2cbc0;
 }
 
 .dark-nav-links a:hover,
@@ -229,12 +230,13 @@ a {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 8px 14px;
   background: rgba(10, 14, 10, 0.6);
   color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.64rem;
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 500;
   transition: border-color 0.2s ease, color 0.2s ease;
 }
 
@@ -282,7 +284,10 @@ a {
 }
 
 .compact-button {
-  padding: 10px 14px;
+  padding: 11px 18px;
+  font-size: 0.88rem;
+  font-family: var(--sans);
+  font-weight: 600;
 }
 
 .outline-button {
@@ -1060,9 +1065,9 @@ a {
 .app-header nav {
   display: flex;
   align-items: center;
-  gap: 24px;
-  font: 0.68rem var(--mono);
-  color: #93a091;
+  gap: 26px;
+  font: 500 0.94rem var(--sans);
+  color: #b7c2b5;
 }
 
 .app-header nav a:hover,
@@ -1077,8 +1082,8 @@ a {
   border: 0;
   padding: 0;
   background: transparent;
-  color: #93a091;
-  font: 0.68rem var(--mono);
+  color: #b7c2b5;
+  font: 500 0.94rem var(--sans);
 }
 
 .header-meta {
@@ -1086,10 +1091,10 @@ a {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #8d968b;
-  font: 0.62rem var(--mono);
+  color: #9da89b;
+  font: 500 0.78rem var(--sans);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .header-title-text {
@@ -1111,7 +1116,7 @@ a {
   display: inline-flex;
   align-items: baseline;
   color: #fff;
-  font: 700 1.15rem var(--display);
+  font: 700 1.3rem var(--display);
   letter-spacing: -0.015em;
 }
 
@@ -1139,12 +1144,12 @@ a {
 .brand-mark small {
   margin-left: 3px;
   color: #8be15b;
-  font: 500 0.56rem var(--mono);
+  font: 500 0.74rem var(--mono);
   letter-spacing: 0;
 }
 
 .brand-mark.compact {
-  font-size: 0.98rem;
+  font-size: 1.18rem;
 }
 
 .shell-content {

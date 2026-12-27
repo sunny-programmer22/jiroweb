@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="bn"
       className={`${sora.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${hindSiliguri.variable}`}
     >
       <body>

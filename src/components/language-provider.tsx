@@ -515,7 +515,7 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("EN");
+  const [language, setLanguageState] = useState<Language>("BN");
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -523,6 +523,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         const saved = window.localStorage.getItem("jiroweb_lang");
         if (saved === "BN" || saved === "EN") {
           setLanguageState(saved);
+          document.documentElement.lang = saved === "BN" ? "bn" : "en";
         }
       } catch {
         // ignore
@@ -535,6 +536,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLanguageState(lang);
     try {
       window.localStorage.setItem("jiroweb_lang", lang);
+      document.documentElement.lang = lang === "BN" ? "bn" : "en";
     } catch {
       // ignore
     }
