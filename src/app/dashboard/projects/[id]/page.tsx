@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, Suspense, useEffect, useState } from "react";
+import { FormEvent, Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -13,8 +13,11 @@ import {
   ImagePlus,
   LoaderCircle,
   MessageCircle,
+  Monitor,
   Phone,
   Send,
+  Smartphone,
+  X,
 } from "lucide-react";
 import { CyberShell } from "@/components/cyber-shell";
 import { useLanguage } from "@/components/language-provider";
@@ -53,6 +56,13 @@ function ProjectDetailContent() {
   const [answerText, setAnswerText] = useState("");
   const [sendingAnswer, setSendingAnswer] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length]);
 
   useEffect(() => {
     let active = true;
@@ -356,33 +366,73 @@ function ProjectDetailContent() {
               </h2>
               <p>{project.admin_reply || t.preparedDesc}</p>
 
-              <div className="screenshot-grid">
-                {screenshots.length > 0 ? (
-                  screenshots.map((url, idx) => (
-                    <a
-                      key={url + idx}
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="screenshot-card"
+              {screenshots.length > 0 ? (
+                <div className="preview-showcase">
+                  <div className="preview-toggle-bar">
+                    <button
+                      type="button"
+                      className={previewDevice === "desktop" ? "active" : ""}
+                      onClick={() => setPreviewDevice("desktop")}
+                    >
+                      <Monitor size={14} /> Desktop preview
+                    </button>
+                    {screenshots.length > 1 && (
+                      <button
+                        type="button"
+                        className={previewDevice === "mobile" ? "active" : ""}
+                        onClick={() => setPreviewDevice("mobile")}
+                      >
+                        <Smartphone size={14} /> Phone preview
+                      </button>
+                    )}
+                  </div>
+                  <div
+                    className={`device-frame ${
+                      previewDevice === "mobile" && screenshots.length > 1
+                        ? "is-mobile"
+                        : "is-desktop"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      className="device-frame-btn"
+                      onClick={() =>
+                        setLightboxUrl(
+                          previewDevice === "mobile" && screenshots[1]
+                            ? screenshots[1]
+                            : screenshots[0]
+                        )
+                      }
+                      aria-label="Open full-screen preview"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} alt={`Preview ${idx + 1}`} />
-                    </a>
-                  ))
-                ) : (
-                  <>
-                    <div className="screenshot-card">
-                      <ImagePlus size={20} />
-                      <span>Desktop preview</span>
-                    </div>
-                    <div className="screenshot-card">
-                      <ImagePlus size={20} />
-                      <span>Phone preview</span>
-                    </div>
-                  </>
-                )}
-              </div>
+                      <img
+                        src={
+                          previewDevice === "mobile" && screenshots[1]
+                            ? screenshots[1]
+                            : screenshots[0]
+                        }
+                        alt={
+                          previewDevice === "mobile"
+                            ? "Mobile website preview"
+                            : "Desktop website preview"
+                        }
+                      />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="screenshot-grid">
+                  <div className="screenshot-card">
+                    <ImagePlus size={20} />
+                    <span>Desktop preview</span>
+                  </div>
+                  <div className="screenshot-card">
+                    <ImagePlus size={20} />
+                    <span>Phone preview</span>
+                  </div>
+                </div>
+              )}
 
               {project.status === "published" && project.final_url ? (
                 <div className="published-url-box">
@@ -438,6 +488,7 @@ function ProjectDetailContent() {
                 );
               })
             )}
+            <div ref={chatEndRef} />
           </div>
           {chatError && <p className="form-error">{chatError}</p>}
           <form className="chat-form" onSubmit={handleChatSubmit}>
@@ -447,6 +498,14 @@ function ProjectDetailContent() {
               required
               value={draftMsg}
               onChange={(e) => setDraftMsg(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  if (draftMsg.trim() && !sendingMsg) {
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }
+              }}
               placeholder={t.writeMessagePlaceholder}
             />
             <button
@@ -464,6 +523,31 @@ function ProjectDetailContent() {
           </form>
         </aside>
       </div>
+
+      {lightboxUrl && (
+        <div
+          className="dark-modal-backdrop"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <div
+            className="lightbox-shell"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="dark-modal-close"
+              onClick={() => setLightboxUrl(null)}
+              aria-label="Close preview"
+            >
+              <X size={20} />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={lightboxUrl} alt="Full website preview" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

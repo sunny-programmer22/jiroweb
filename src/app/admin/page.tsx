@@ -1,13 +1,13 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Camera,
   Check,
   Copy,
   ExternalLink,
-  ImagePlus,
   LoaderCircle,
   LockKeyhole,
   Save,
@@ -22,6 +22,7 @@ import { CyberShell } from "@/components/cyber-shell";
 import { useLanguage } from "@/components/language-provider";
 import { StatusBadge } from "@/components/ui";
 import {
+  captureProjectScreenshots,
   fetchAllProjectsForAdmin,
   fetchProjectMessages,
   fetchSiteConfig,
@@ -46,6 +47,14 @@ import {
 } from "@/lib/types";
 
 type AdminTab = "chat" | "details" | "payment";
+type AdminFilter =
+  | "all"
+  | "pending"
+  | "in-progress"
+  | "question"
+  | "completed"
+  | "published"
+  | "verify";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -56,10 +65,22 @@ export default function AdminPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("chat");
+  const [statusFilter, setStatusFilter] = useState<AdminFilter>("all");
   const [search, setSearch] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [config, setConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(
+    null
+  );
+  const adminChatEndRef = useRef<HTMLDivElement>(null);
+
+  const showToast = useCallback((text: string, isError = false) => {
+    setToast({ text, isError });
+    window.setTimeout(() => {
+      setToast((prev) => (prev?.text === text ? null : prev));
+    }, 3800);
+  }, []);
 
   // Project editor state
   const [editStatus, setEditStatus] = useState<ProjectStatus>("pending");
@@ -69,7 +90,7 @@ export default function AdminPage() {
   const [editFinalUrl, setEditFinalUrl] = useState("");
   const [savingProject, setSavingProject] = useState(false);
   const [projectFeedback, setProjectFeedback] = useState("");
-  const [uploadingFile, setUploadingFile] = useState(false);
+  const [capturingShots, setCapturingShots] = useState(false);
 
   // Settings feedback
   const [savingSettings, setSavingSettings] = useState(false);
@@ -233,49 +254,105 @@ export default function AdminPage() {
     setProjectFeedback("Project updated.");
   }
 
-  async function handleScreenshotUpload(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const files = event.target.files;
-    if (!files || !files.length || !selectedProject) return;
-    setUploadingFile(true);
-    setProjectFeedback("");
+  useEffect(() => {
+    adminChatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length, activeTab]);
 
-    const uploadedUrls: string[] = [];
-    for (const file of Array.from(files)) {
-      const path = `${selectedProject.id}/${Date.now()}-${file.name.replace(
-        /[^a-zA-Z0-9._-]/g,
-        "_"
-      )}`;
-      const { error } = await supabase.storage
-        .from("screenshots")
-        .upload(path, file, { upsert: true });
+  async function handleAutoCaptureScreenshots() {
+    if (!selectedProject) return;
+    const targetUrl =
+      editFinalUrl.trim() || buildProjectUrl(selectedProject.project_name);
+    if (!targetUrl) {
+      showToast("Please enter a live URL first.", true);
+      return;
+    }
 
-      if (error) {
-        setProjectFeedback(
-          `Upload note: ${error.message} (You can also paste image URLs directly below.)`
+    setCapturingShots(true);
+    setProjectFeedback("Capturing desktop & mobile screenshots on backend...");
+    const result = await captureProjectScreenshots(selectedProject.id, targetUrl);
+    setCapturingShots(false);
+
+    if (result.error) {
+      setProjectFeedback(`Error: ${result.error}`);
+      showToast(result.error, true);
+      return;
+    }
+
+    setEditFinalUrl(result.finalUrl);
+    setEditScreenshots(result.screenshots.join("\n"));
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === selectedProject.id
+          ? {
+              ...p,
+              final_url: result.finalUrl,
+              screenshots: result.screenshots,
+              updated_at: new Date().toISOString(),
+            }
+          : p
+      )
+    );
+    const msg = result.storedInSupabase
+      ? "Desktop & mobile screenshots captured and saved to Supabase!"
+      : "Desktop & mobile screenshots captured from live URL!";
+    setProjectFeedback(msg);
+    showToast(msg);
+  }
+
+  async function handleRejectPayment() {
+    if (!adminUser || !verifyTarget) return;
+    const project = verifyTarget;
+    const reason =
+      `We could not verify your transaction (${
+        project.payment_method || "payment"
+      }${
+        project.transaction_id ? ` / ${project.transaction_id}` : ""
+      }). Please double-check and resend the correct Transaction ID.`;
+
+    setVerifyBusy(true);
+    setVerifyError("");
+
+    const { data: updated, error } = await supabase
+      .from("projects")
+      .update({
+        payment_status: "unpaid",
+        transaction_id: null,
+        admin_reply: reason,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", project.id)
+      .select("*")
+      .maybeSingle();
+
+    if (error) {
+      setVerifyBusy(false);
+      setVerifyError(error.message);
+      return;
+    }
+
+    const { data: msg } = await sendProjectMessage(
+      project.id,
+      adminUser.id,
+      reason
+    );
+
+    if (updated) {
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === project.id
+            ? { ...(updated as Project), profiles: p.profiles }
+            : p
+        )
+      );
+      if (selectedProject?.id === project.id && msg) {
+        setMessages((prev) =>
+          prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
         );
-        continue;
-      }
-
-      const { data: urlData } = supabase.storage
-        .from("screenshots")
-        .getPublicUrl(path);
-      if (urlData?.publicUrl) {
-        uploadedUrls.push(urlData.publicUrl);
       }
     }
-
-    if (uploadedUrls.length > 0) {
-      setEditScreenshots((prev) =>
-        [prev.trim(), ...uploadedUrls].filter(Boolean).join("\n")
-      );
-      setProjectFeedback(
-        `${uploadedUrls.length} screenshot(s) uploaded. Click "Send update" to save.`
-      );
-    }
-    setUploadingFile(false);
-    event.target.value = "";
+    setVerifyBusy(false);
+    setVerifyTarget(null);
+    showToast("Payment rejected and client asked to resend TrxID.");
   }
 
   async function openVerifyModal(project: Project, customUrl?: string) {
@@ -385,6 +462,7 @@ export default function AdminPage() {
     setVerifyBusy(false);
     setVerifyTarget(null);
     setProjectFeedback("Transaction verified & update sent to client!");
+    showToast("Transaction verified & update sent to client!");
   }
 
   async function handleSaveSettings(event?: FormEvent<HTMLFormElement>) {
@@ -395,10 +473,12 @@ export default function AdminPage() {
     setSavingSettings(false);
     if (error) {
       setSettingsFeedback(`Error: ${error}`);
+      showToast(error, true);
       return;
     }
     if (data) setConfig(data);
     setSettingsFeedback("Site settings saved.");
+    showToast("Site settings saved.");
   }
 
   if (loading) {
@@ -412,7 +492,16 @@ export default function AdminPage() {
           />
           <p>{t.loading}</p>
         </div>
-      </CyberShell>
+        {toast && (
+        <div
+          className={`jiroweb-toast ${toast.isError ? "is-error" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          {toast.text}
+        </div>
+      )}
+    </CyberShell>
     );
   }
 
@@ -449,11 +538,27 @@ export default function AdminPage() {
             {t.backWorkspace}
           </Link>
         </div>
-      </CyberShell>
+        {toast && (
+        <div
+          className={`jiroweb-toast ${toast.isError ? "is-error" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          {toast.text}
+        </div>
+      )}
+    </CyberShell>
     );
   }
 
   const filteredProjects = projects.filter((p) => {
+    if (statusFilter === "verify") {
+      if (!(Boolean(p.transaction_id) && p.payment_status === "unpaid")) {
+        return false;
+      }
+    } else if (statusFilter !== "all" && p.status !== statusFilter) {
+      return false;
+    }
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -533,6 +638,33 @@ export default function AdminPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            <div className="filter-chip-row">
+              {(
+                [
+                  ["all", "All"],
+                  ["pending", "Pending"],
+                  ["in-progress", "Building"],
+                  ["question", "Question"],
+                  ["completed", "Completed"],
+                  ["published", "Live"],
+                  ["verify", "Verify"],
+                ] as [AdminFilter, string][]
+              ).map(([key, label]) => (
+                <button
+                  type="button"
+                  key={key}
+                  className={`filter-chip ${
+                    statusFilter === key ? "active" : ""
+                  }`}
+                  onClick={() => setStatusFilter(key)}
+                >
+                  {label}
+                  {key === "verify" && awaitingVerify.length > 0
+                    ? ` (${awaitingVerify.length})`
+                    : ""}
+                </button>
+              ))}
+            </div>
             {filteredProjects.length === 0 ? (
               <p className="side-note">No project requests found yet.</p>
             ) : (
@@ -645,6 +777,7 @@ export default function AdminPage() {
                           );
                         })
                       )}
+                      <div ref={adminChatEndRef} />
                     </div>
 
                     <div className="admin-controls">
@@ -701,24 +834,19 @@ export default function AdminPage() {
                       )}
 
                       <div className="control-actions">
-                        <label
+                        <button
+                          type="button"
                           className="upload-button"
-                          style={{ cursor: "pointer" }}
+                          disabled={capturingShots}
+                          onClick={() => void handleAutoCaptureScreenshots()}
                         >
-                          {uploadingFile ? (
+                          {capturingShots ? (
                             <LoaderCircle size={14} className="spin-icon" />
                           ) : (
-                            <ImagePlus size={15} />
+                            <Camera size={15} />
                           )}
-                          Add screenshots
-                          <input
-                            type="file"
-                            accept="image/*"
-                            multiple
-                            style={{ display: "none" }}
-                            onChange={handleScreenshotUpload}
-                          />
-                        </label>
+                          Capture from live URL
+                        </button>
                         <button
                           type="button"
                           className="green-action"
@@ -759,14 +887,51 @@ export default function AdminPage() {
                       </div>
                     )}
                     <label>
-                      {t.adminScreenshotsLabel}
-                      <textarea
-                        rows={4}
-                        value={editScreenshots}
-                        onChange={(e) => setEditScreenshots(e.target.value)}
-                        placeholder="https://example.com/desktop.png&#10;https://example.com/mobile.png"
-                      />
+                      Live website URL (for auto screenshots)
+                      <div className="inline-capture-row">
+                        <input
+                          value={editFinalUrl}
+                          onChange={(e) => setEditFinalUrl(e.target.value)}
+                          placeholder="https://my-site.jiroweb.online"
+                        />
+                        <button
+                          type="button"
+                          className="green-action"
+                          disabled={capturingShots}
+                          onClick={() => void handleAutoCaptureScreenshots()}
+                        >
+                          {capturingShots ? (
+                            <LoaderCircle size={14} className="spin-icon" />
+                          ) : (
+                            <Camera size={14} />
+                          )}
+                          {capturingShots ? "Capturing..." : "Capture"}
+                        </button>
+                      </div>
                     </label>
+                    {editScreenshots.trim() && (
+                      <div className="screenshot-grid">
+                        {editScreenshots
+                          .split(/\r?\n/)
+                          .map((u) => u.trim())
+                          .filter(Boolean)
+                          .map((url, idx) => (
+                            <a
+                              key={url + idx}
+                              href={url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="screenshot-card"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={url}
+                                alt={idx === 0 ? "Desktop capture" : "Mobile capture"}
+                              />
+                            </a>
+                          ))}
+                      </div>
+                    )}
                     <label>
                       {t.adminUpdateStatus}
                       <select
@@ -788,19 +953,17 @@ export default function AdminPage() {
                       <p className="form-success">{projectFeedback}</p>
                     )}
                     <div className="control-actions">
-                      <label
+                      <button
+                        type="button"
                         className="upload-button"
-                        style={{ cursor: "pointer" }}
+                        onClick={() =>
+                          setEditFinalUrl(
+                            buildProjectUrl(selectedProject.project_name)
+                          )
+                        }
                       >
-                        <ImagePlus size={15} /> Upload image
-                        <input
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          style={{ display: "none" }}
-                          onChange={handleScreenshotUpload}
-                        />
-                      </label>
+                        <Sparkles size={14} /> Auto-generate URL
+                      </button>
                       <button
                         type="button"
                         className="green-action"
@@ -1103,14 +1266,24 @@ export default function AdminPage() {
               </label>
               {verifyError && <p className="form-error">{verifyError}</p>}
               <div className="control-actions">
-                <button
-                  type="button"
-                  className="upload-button"
-                  disabled={verifyBusy}
-                  onClick={() => setVerifyTarget(null)}
-                >
-                  Cancel
-                </button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="upload-button"
+                    disabled={verifyBusy}
+                    onClick={() => setVerifyTarget(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="reject-button"
+                    disabled={verifyBusy}
+                    onClick={() => void handleRejectPayment()}
+                  >
+                    Reject &amp; Resend
+                  </button>
+                </div>
                 <button
                   type="button"
                   className="green-action"
@@ -1336,6 +1509,15 @@ export default function AdminPage() {
               </button>
             </form>
           </div>
+        </div>
+      )}
+      {toast && (
+        <div
+          className={`jiroweb-toast ${toast.isError ? "is-error" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          {toast.text}
         </div>
       )}
     </CyberShell>

@@ -280,3 +280,64 @@ export function peekPendingRequestDraft(): PendingRequestDraft | null {
     return null;
   }
 }
+
+export async function captureProjectScreenshots(
+  projectId: string,
+  liveUrl: string
+): Promise<{
+  screenshots: string[];
+  finalUrl: string;
+  storedInSupabase: boolean;
+  error: string | null;
+}> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.access_token) {
+    return {
+      screenshots: [],
+      finalUrl: liveUrl,
+      storedInSupabase: false,
+      error: "Admin session expired. Please log in again.",
+    };
+  }
+
+  try {
+    const res = await fetch("/api/screenshots/capture", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ projectId, url: liveUrl }),
+    });
+    const json = (await res.json()) as {
+      screenshots?: string[];
+      finalUrl?: string;
+      storedInSupabase?: boolean;
+      error?: string;
+    };
+    if (!res.ok || !json.screenshots?.length) {
+      return {
+        screenshots: [],
+        finalUrl: liveUrl,
+        storedInSupabase: false,
+        error: json.error || `Capture failed (HTTP ${res.status})`,
+      };
+    }
+    return {
+      screenshots: json.screenshots,
+      finalUrl: json.finalUrl || liveUrl,
+      storedInSupabase: Boolean(json.storedInSupabase),
+      error: null,
+    };
+  } catch (err) {
+    return {
+      screenshots: [],
+      finalUrl: liveUrl,
+      storedInSupabase: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}

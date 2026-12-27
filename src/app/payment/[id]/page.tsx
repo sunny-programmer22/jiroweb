@@ -31,6 +31,36 @@ import {
   type SiteConfig,
 } from "@/lib/types";
 
+function PaymentMethodLogo({ name }: { name: PaymentMethod }) {
+  if (name === "bKash") {
+    return (
+      <span className="payment-logo payment-pink" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+          <path d="M4 17l7-11 2 6 7-3-8 10-3-4-5 2z" fill="#fff" />
+        </svg>
+      </span>
+    );
+  }
+  if (name === "Nagad") {
+    return (
+      <span className="payment-logo payment-orange" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+          <circle cx="12" cy="12" r="7" stroke="#fff" strokeWidth="2.2" />
+          <path d="M9 15V9l6 6V9" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <span className="payment-logo payment-purple" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+        <path d="M12 3c3 2.5 5 6 5 9l-5 3-5-3c0-3 2-6.5 5-9z" fill="#fff" />
+        <path d="M10 17l2 4 2-4" fill="#fff" />
+      </svg>
+    </span>
+  );
+}
+
 function PaymentContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -270,6 +300,13 @@ function PaymentContent() {
 
           <form className="payment-panel" onSubmit={submit}>
             <h2>{t.paymentChoose}</h2>
+            <div className="payment-steps-strip">
+              <span><b>1</b> Send Money</span>
+              <i />
+              <span><b>2</b> Copy TrxID</span>
+              <i />
+              <span><b>3</b> Submit</span>
+            </div>
             <div className="payment-methods">
               {methods.map((item) => (
                 <button
@@ -283,7 +320,7 @@ function PaymentContent() {
                     setCopied(false);
                   }}
                 >
-                  <span className={item.color}>{item.name[0]}</span>
+                  <PaymentMethodLogo name={item.name} />
                   {item.name}
                   {selectedMethod === item.name && <Check size={15} />}
                 </button>

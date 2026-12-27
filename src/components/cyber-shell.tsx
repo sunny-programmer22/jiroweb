@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Globe2, LogOut } from "lucide-react";
+import { Globe2, LogOut, Menu, X } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { useLanguage } from "@/components/language-provider";
 
@@ -142,6 +142,7 @@ export function CyberShell({
   const { language, toggleLanguage, t } = useLanguage();
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -215,7 +216,60 @@ export function CyberShell({
           <span className="header-title-text">
             <span className="online-dot" /> {title || "Jiroweb workspace"}
           </span>
+          <button
+            type="button"
+            className="shell-menu-btn"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
+        {mobileMenuOpen && (
+          <div className="dark-mobile-menu shell-mobile-menu">
+            <Link href="/" onClick={() => setMobileMenuOpen(false)}>
+              {t.navHome}
+            </Link>
+            <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+              {t.navDashboard}
+            </Link>
+            {isAdmin && (
+              <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
+                {t.navAdmin}
+              </Link>
+            )}
+            <button
+              type="button"
+              className="mobile-link"
+              onClick={() => {
+                toggleLanguage();
+                setMobileMenuOpen(false);
+              }}
+            >
+              <Globe2 size={14} /> {language === "EN" ? "বাংলা" : "English"}
+            </button>
+            {!userEmail ? (
+              <Link
+                href="/auth?mode=login"
+                className="green-button compact-button"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {t.navLogin}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="mobile-link"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void handleLogout();
+                }}
+              >
+                <LogOut size={14} /> {t.navLogout}
+              </button>
+            )}
+          </div>
+        )}
       </header>
       <div className="shell-content">{children}</div>
     </main>

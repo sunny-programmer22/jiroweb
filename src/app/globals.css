@@ -2561,7 +2561,7 @@ a {
     font-size: clamp(2.15rem, 11.5vw, 5.2rem);
   }
   .wordmark-com {
-    font-size: clamp(0.75rem, 3.2vw, 1.4rem);
+    font-size: clamp(0.72rem, 2.7vw, 1.35rem);
   }
   .dark-section {
     padding: 90px 22px;
@@ -2682,5 +2682,303 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==================== 3D LOADING SCREEN ==================== */
+.jiroweb-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #000000;
+  overflow: hidden;
+}
+
+.jiroweb-loading-center {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+}
+
+.loading-brand {
+  font-size: clamp(1.8rem, 4vw, 2.6rem) !important;
+}
+
+.loading-caption {
+  margin: 0;
+  color: #8be15b;
+  font-family: var(--bangla);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.loading-bar {
+  width: 180px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.loading-bar span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: #8be15b;
+  box-shadow: 0 0 12px #8be15b;
+  animation: loadingSlide 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes loadingSlide {
+  from {
+    transform: translateX(-10%);
+  }
+  to {
+    transform: translateX(135%);
+  }
+}
+
+/* ==================== MOBILE NAV DRAWER ==================== */
+.shell-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 14, 10, 0.7);
+  color: #f4f7f1;
+  width: 34px;
+  height: 34px;
+}
+
+.shell-menu-btn:hover {
+  border-color: #8be15b;
+  color: #8be15b;
+}
+
+@media (max-width: 860px) {
+  .shell-menu-btn {
+    display: inline-flex;
+  }
+  .shell-mobile-menu {
+    display: block;
+    top: 66px;
+    right: 20px;
+  }
+}
+
+/* ==================== PREVIEW TOGGLE & LIGHTBOX ==================== */
+.preview-showcase {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.preview-toggle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preview-toggle-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #080b08;
+  color: #9da79b;
+  font: 0.64rem var(--mono);
+}
+
+.preview-toggle-bar button.active {
+  border-color: #8be15b;
+  background: rgba(139, 225, 91, 0.12);
+  color: #8be15b;
+}
+
+.device-frame {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #080b08;
+  padding: 10px;
+  display: grid;
+  justify-items: center;
+}
+
+.device-frame.is-mobile {
+  max-width: 290px;
+  margin: 0 auto;
+  border-radius: 24px;
+  padding: 12px 10px;
+  border-color: rgba(139, 225, 91, 0.4);
+}
+
+.device-frame-btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.device-frame-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.device-frame.is-mobile .device-frame-btn img {
+  border-radius: 14px;
+  max-height: 520px;
+}
+
+.lightbox-shell {
+  position: relative;
+  max-width: min(94vw, 1180px);
+  max-height: 92vh;
+  background: #0a0f0a;
+  border: 1px solid rgba(139, 225, 91, 0.35);
+  padding: 18px;
+  overflow: auto;
+}
+
+.lightbox-shell img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* ==================== PAYMENT LOGOS & STEPS ==================== */
+.payment-logo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+
+.payment-steps-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font: 0.61rem var(--mono);
+  color: #9da79b;
+}
+
+.payment-steps-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.payment-steps-strip b {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(139, 225, 91, 0.16);
+  color: #8be15b;
+  font-size: 0.58rem;
+}
+
+.payment-steps-strip i {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ==================== ADMIN FILTERS, CAPTURE & TOAST ==================== */
+.filter-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.filter-chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #9da79b;
+  padding: 5px 9px;
+  font: 0.58rem var(--mono);
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.filter-chip.active {
+  border-color: #8be15b;
+  background: rgba(139, 225, 91, 0.14);
+  color: #8be15b;
+}
+
+.inline-capture-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.inline-capture-row input {
+  flex: 1;
+}
+
+.reject-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 131, 150, 0.45);
+  background: rgba(255, 131, 150, 0.08);
+  color: #ff8396;
+  padding: 10px 14px;
+  font: 0.65rem var(--mono);
+}
+
+.reject-button:hover {
+  background: rgba(255, 131, 150, 0.18);
+}
+
+.jiroweb-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 80;
+  max-width: min(380px, calc(100vw - 44px));
+  padding: 12px 16px;
+  background: #0f1a0f;
+  border: 1px solid rgba(139, 225, 91, 0.6);
+  color: #b4f781;
+  font: 0.7rem var(--mono);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+
+.jiroweb-toast.is-error {
+  background: #231015;
+  border-color: rgba(255, 131, 150, 0.65);
+  color: #ff99a8;
+}
+
+@media (max-width: 520px) {
+  .inline-capture-row {
+    flex-direction: column;
+  }
+  .payment-steps-strip {
+    flex-wrap: wrap;
+  }
+  .payment-steps-strip i {
+    display: none;
   }
 }
