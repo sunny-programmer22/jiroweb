@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Globe2, LogOut, Menu, X } from "lucide-react";
+import { AccountMenu } from "@/components/account-menu";
 import { supabase } from "@/lib/supabase/client";
 import { useLanguage } from "@/components/language-provider";
 
@@ -141,6 +142,7 @@ export function CyberShell({
   const router = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -154,17 +156,24 @@ export function CyberShell({
       if (!active) return;
       if (!session?.user) {
         setUserEmail(null);
+        setUserName(null);
         setIsAdmin(false);
         return;
       }
       setUserEmail(session.user.email ?? null);
+      setUserName(
+        (session.user.user_metadata?.full_name as string | undefined) ||
+          (session.user.user_metadata?.name as string | undefined) ||
+          null
+      );
       const { data: profile } = await supabase
         .from("profiles")
-        .select("role")
+        .select("role, full_name")
         .eq("id", session.user.id)
         .maybeSingle();
-      if (active) {
-        setIsAdmin(profile?.role === "admin");
+      if (active && profile) {
+        setIsAdmin(profile.role === "admin");
+        if (profile.full_name) setUserName(profile.full_name);
       }
     }
 
@@ -195,14 +204,13 @@ export function CyberShell({
         <BrandMark compact />
         <nav aria-label="Primary navigation">
           <Link href="/dashboard">{t.navDashboard}</Link>
-          {isAdmin && <Link href="/admin">{t.navAdmin}</Link>}
-          {!userEmail ? (
-            <Link href="/auth?mode=login">{t.navLogin}</Link>
-          ) : (
-            <button type="button" className="nav-text-btn" onClick={handleLogout}>
-              <LogOut size={13} /> {t.navLogout}
-            </button>
+          {userEmail && (
+            <Link href="/profile">
+              {language === "BN" ? "প্রোফাইল" : "Profile"}
+            </Link>
           )}
+          {isAdmin && <Link href="/admin">{t.navAdmin}</Link>}
+          {!userEmail && <Link href="/auth?mode=login">{t.navLogin}</Link>}
         </nav>
         <div className="header-meta">
           <button
@@ -213,9 +221,22 @@ export function CyberShell({
           >
             <Globe2 size={13} /> {language === "EN" ? "বাং" : "EN"}
           </button>
-          <span className="header-title-text">
-            <span className="online-dot" /> {title || "Jiroweb workspace"}
-          </span>
+          {userEmail ? (
+            <AccountMenu
+              name={userName}
+              email={userEmail}
+              isAdmin={isAdmin}
+              onSignedOut={() => {
+                setUserEmail(null);
+                setUserName(null);
+                setIsAdmin(false);
+              }}
+            />
+          ) : (
+            <span className="header-title-text">
+              <span className="online-dot" /> {title || "Jiroweb workspace"}
+            </span>
+          )}
           <button
             type="button"
             className="shell-menu-btn"
@@ -233,6 +254,11 @@ export function CyberShell({
             <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
               {t.navDashboard}
             </Link>
+            {userEmail && (
+              <Link href="/profile" onClick={() => setMobileMenuOpen(false)}>
+                {language === "BN" ? "প্রোফাইল ও সেটিংস" : "Profile & Settings"}
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
                 {t.navAdmin}

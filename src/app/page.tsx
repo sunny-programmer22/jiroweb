@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { PerspectiveDots } from "@/components/cyber-shell";
+import { AccountMenu } from "@/components/account-menu";
 import { HeroShapes } from "@/components/hero-shapes";
 import { useLanguage } from "@/components/language-provider";
 import { MaintenanceNotice } from "@/components/ui";
@@ -209,9 +210,17 @@ export default function Home() {
             <Globe2 size={13} /> {language === "EN" ? "বাং" : "EN"}
           </button>
           {userId ? (
-            <Link href="/dashboard" className="green-button compact-button">
-              {t.navDashboard} <ArrowUpRight size={14} />
-            </Link>
+            <AccountMenu
+              name={userName}
+              email={userEmail}
+              isAdmin={isAdmin}
+              onSignedOut={() => {
+                setUserId(null);
+                setUserEmail(null);
+                setUserName(null);
+                setIsAdmin(false);
+              }}
+            />
           ) : (
             <Link href="/auth?mode=login" className="outline-button compact-button">
               <User size={13} /> {t.navLogin}
@@ -240,6 +249,11 @@ export default function Home() {
             <Link href="/dashboard" onClick={() => setMenuOpen(false)}>
               {t.navDashboard}
             </Link>
+            {userId && (
+              <Link href="/profile" onClick={() => setMenuOpen(false)}>
+                {language === "BN" ? "প্রোফাইল ও সেটিংস" : "Profile & Settings"}
+              </Link>
+            )}
             {isAdmin && (
               <Link href="/admin" onClick={() => setMenuOpen(false)}>
                 {t.navAdmin}
@@ -255,6 +269,22 @@ export default function Home() {
             >
               <Globe2 size={14} /> {language === "EN" ? "বাংলা" : "English"}
             </button>
+            {userId && (
+              <button
+                type="button"
+                className="mobile-link"
+                onClick={async () => {
+                  setMenuOpen(false);
+                  await supabase.auth.signOut();
+                  setUserId(null);
+                  setUserEmail(null);
+                  setUserName(null);
+                  setIsAdmin(false);
+                }}
+              >
+                {t.navLogout}
+              </button>
+            )}
             <Link
               href={userId ? "/dashboard/projects/new" : "/auth?mode=login"}
               className="green-button compact-button"
