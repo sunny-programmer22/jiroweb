@@ -16,7 +16,7 @@ export default function Loading() {
             <b>b</b>
             <i aria-hidden="true" />
           </span>
-          <small>.online</small>
+          <small>.bond</small>
         </div>
         <p className="loading-caption">যাত্রা শুরু হোক শূন্য থেকেই</p>
         <div className="loading-bar">

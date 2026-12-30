@@ -340,38 +340,11 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: calc(100dvh - 82px);
+  min-height: min(82dvh, 720px);
   max-width: 1420px;
   margin: 0 auto;
-  padding: 64px 40px 39px;
+  padding: 40px 40px 28px;
   text-align: center;
-}
-
-.hero-topline {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  max-width: 910px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.topline-rule {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-.live-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 14px rgba(139, 225, 91, 0.7);
 }
 
 .hero-wordmark {
@@ -380,7 +353,7 @@ a {
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
-  margin-top: clamp(4.5rem, 12vh, 8rem);
+  margin-top: clamp(2.8rem, 8vh, 5.8rem);
   color: #ffffff;
   white-space: nowrap;
   user-select: none;
@@ -521,18 +494,21 @@ a {
 
 .dark-section {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   max-width: 1420px;
   margin: 0 auto;
-  padding: 130px 40px;
+  padding: 88px 40px;
+  background: rgba(5, 8, 5, 0.88);
+  border-top: 1px solid rgba(139, 225, 91, 0.16);
 }
 
 .section-kicker {
   margin: 0 0 14px;
   color: var(--green);
   font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
@@ -565,55 +541,57 @@ a {
 .section-lead p,
 .process-copy p {
   margin: 0;
-  max-width: 390px;
-  color: var(--muted);
-  font-size: 0.96rem;
+  max-width: 420px;
+  color: #d0d9ce;
+  font-size: 1rem;
   line-height: 1.65;
 }
 
 .service-grid {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr 1fr;
-  gap: 14px;
-  margin-top: 72px;
+  gap: 16px;
+  margin-top: 56px;
 }
 
 .service-grid article {
-  min-height: 290px;
-  padding: 27px;
-  background: rgba(14, 19, 14, 0.78);
-  outline: 1px solid rgba(226, 242, 212, 0.12);
-  transition: outline-color 0.3s ease, transform 0.3s ease, background 0.3s ease;
+  min-height: 260px;
+  padding: 28px;
+  background: rgba(12, 18, 12, 0.95);
+  border: 1px solid rgba(139, 225, 91, 0.22);
+  transition: border-color 0.3s ease, transform 0.3s ease, background 0.3s ease;
 }
 
 .service-grid article:hover {
-  outline-color: rgba(139, 225, 91, 0.55);
+  border-color: rgba(139, 225, 91, 0.65);
   transform: translateY(-6px);
-  background: #131c12;
+  background: #131e12;
 }
 
 .service-symbol {
   color: var(--green);
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .service-grid h3 {
-  margin: 95px 0 10px;
-  font-size: 1.55rem;
-  letter-spacing: -0.04em;
+  margin: 68px 0 12px;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  color: #f4f7f1;
 }
 
 .service-grid p {
-  max-width: 270px;
+  max-width: 300px;
   margin: 0;
-  color: var(--muted);
-  font-size: 0.87rem;
-  line-height: 1.55;
+  color: #c2ccc0;
+  font-size: 0.94rem;
+  line-height: 1.6;
 }
 
 .project-section {
-  padding-top: 150px;
+  padding-top: 88px;
 }
 
 .project-heading {
@@ -726,9 +704,9 @@ a {
 
 .process-steps p {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
+  color: #c2ccc0;
+  font-size: 0.94rem;
+  line-height: 1.55;
 }
 
 .dark-cta {
@@ -767,13 +745,15 @@ a {
 
 .dark-footer {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   max-width: 1420px;
   display: grid;
   grid-template-columns: 1.25fr 0.8fr;
   gap: 10%;
   margin: auto;
-  padding: 0 40px 36px;
+  padding: 64px 40px 36px;
+  background: rgba(5, 8, 5, 0.92);
+  border-top: 1px solid rgba(139, 225, 91, 0.16);
 }
 
 .footer-brand {
@@ -2553,11 +2533,8 @@ a {
     display: block;
   }
   .dark-hero {
-    min-height: calc(100dvh - 64px);
-    padding: 50px 22px 27px;
-  }
-  .hero-topline span:last-child {
-    display: none;
+    min-height: auto;
+    padding: 36px 22px 32px;
   }
   .hero-wordmark {
     margin-top: clamp(4.5rem, 16vh, 7.5rem);

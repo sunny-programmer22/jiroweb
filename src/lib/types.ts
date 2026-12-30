@@ -79,7 +79,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   is_maintenance: false,
   reopen_date: null,
   facebook: "https://facebook.com/jiroweb",
-  email: "hello@jiroweb.online",
+  email: "hello@jiroweb.bond",
   publishing_amount: 8500,
 };
 
@@ -95,11 +95,11 @@ export function buildProjectSlug(projectName: string): string {
 }
 
 export function buildProjectUrl(projectName: string): string {
-  return `https://${buildProjectSlug(projectName)}.jiroweb.online`;
+  return `https://${buildProjectSlug(projectName)}.jiroweb.bond`;
 }
 
 export function buildDisplayHost(projectName: string): string {
-  return `${buildProjectSlug(projectName)}.jiroweb.online`;
+  return `${buildProjectSlug(projectName)}.jiroweb.bond`;
 }
 
 export function isSiteInMaintenance(config: SiteConfig): boolean {

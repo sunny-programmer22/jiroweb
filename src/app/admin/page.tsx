@@ -892,7 +892,7 @@ export default function AdminPage() {
                         <input
                           value={editFinalUrl}
                           onChange={(e) => setEditFinalUrl(e.target.value)}
-                          placeholder="https://my-site.jiroweb.online"
+                          placeholder="https://my-site.jiroweb.bond"
                         />
                         <button
                           type="button"
@@ -992,7 +992,7 @@ export default function AdminPage() {
                       <input
                         value={editFinalUrl}
                         onChange={(e) => setEditFinalUrl(e.target.value)}
-                        placeholder="https://my-site.jiroweb.online"
+                        placeholder="https://my-site.jiroweb.bond"
                       />
                     </label>
                     <div className="control-actions">
@@ -1253,7 +1253,7 @@ export default function AdminPage() {
                 <input
                   value={verifyUrl}
                   onChange={(e) => setVerifyUrl(e.target.value)}
-                  placeholder="https://my-site.jiroweb.online"
+                  placeholder="https://my-site.jiroweb.bond"
                 />
               </label>
               <label>
@@ -1329,7 +1329,7 @@ export default function AdminPage() {
             <form onSubmit={handleSaveSettings}>
               <div className="settings-grid">
                 <label className="full-span">
-                  Slogan (under jiroweb.online)
+                  Slogan (under jiroweb.bond)
                   <input
                     value={config.slogan}
                     onChange={(e) =>

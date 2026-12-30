@@ -36,7 +36,7 @@ import {
 
 function Wordmark() {
   return (
-    <div className="hero-wordmark" aria-label="jiroweb.online">
+    <div className="hero-wordmark" aria-label="jiroweb.bond">
       <span className="wordmark-main">
         <span className="wordmark-j">j</span>irowe
         <span className="wordmark-b-slot">
@@ -44,7 +44,7 @@ function Wordmark() {
           <span className="wordmark-b-cursor" aria-hidden="true" />
         </span>
       </span>
-      <span className="wordmark-com">.online</span>
+      <span className="wordmark-com">.bond</span>
     </div>
   );
 }
@@ -191,7 +191,7 @@ export default function Home() {
             <b>b</b>
             <i aria-hidden="true" />
           </span>
-          <span className="mini-com">.online</span>
+          <span className="mini-com">.bond</span>
         </a>
         <nav className="dark-nav-links" aria-label="Main">
           <a href="#services">{t.navServices}</a>
@@ -304,14 +304,6 @@ export default function Home() {
 
       <section className="dark-hero">
         <HeroShapes />
-        <div className="hero-topline">
-          <span className="live-indicator" />
-          <span>
-            {maintenanceActive ? t.maintenanceActiveBadge : t.acceptingProjects}
-          </span>
-          <span className="topline-rule" />
-          <span>Dhaka / Worldwide</span>
-        </div>
 
         <Wordmark />
 
@@ -511,13 +503,13 @@ export default function Home() {
       <footer className="dark-footer">
         <div>
           <a href="#top" className="footer-brand">
-            jiroweb<span>.online</span>
+            jiroweb<span>.bond</span>
           </a>
           <p>{config.slogan || DEFAULT_SITE_CONFIG.slogan}</p>
         </div>
         <div className="footer-contact">
-          <a href={`mailto:${config.email || "hello@jiroweb.online"}`}>
-            {config.email || "hello@jiroweb.online"}
+          <a href={`mailto:${config.email || "hello@jiroweb.bond"}`}>
+            {config.email || "hello@jiroweb.bond"}
           </a>
           <a href={formatPhoneLink(config.phone)}>{config.phone}</a>
           <div className="social-links">

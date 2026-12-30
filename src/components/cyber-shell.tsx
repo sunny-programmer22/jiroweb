@@ -127,7 +127,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         <b>b</b>
         <i aria-hidden="true" />
       </span>
-      <small>.online</small>
+      <small>.bond</small>
     </Link>
   );
 }
